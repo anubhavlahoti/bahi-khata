@@ -44,7 +44,7 @@ After installing Ollama, pick a model that fits your laptop's RAM:
 ### 2. Clone, set up & run
 
 ```bash
-git clone https://github.com/<your-username>/bahi-khata.git
+git clone https://github.com/anubhavlahoti/bahi-khata.git
 cd bahi-khata
 npm install
 npm run setup
