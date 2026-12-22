@@ -8,6 +8,14 @@ Message **मुनीम जी** like you would on WhatsApp, drop a receipt ph
 ![Ollama](https://img.shields.io/badge/Local_AI-Ollama-c06c3b?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-5d6560?style=flat-square)
 
+![बही-खाता walkthrough demo](docs/screenshots/demo.gif)
+
+### Screenshots
+
+| Landing Page | मुनीम जी Chat (Ollama `gemma4:e4b`) | Overview |
+| :---: | :---: | :---: |
+| ![Landing page](docs/screenshots/01-landing.png) | ![मुनीम जी chat](docs/screenshots/02-munim-chat.png) | ![Overview dashboard](docs/screenshots/03-overview.png) |
+
 ---
 
 ## Features
