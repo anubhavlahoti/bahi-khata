@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* बही-खाता original palette — warm limestone + deep spruce + terracotta accent */
+  --color-paper: #f6f5f1;
+  --color-paper-soft: #efede7;
+  --color-ink: #141917;
+  --color-brand: #0f4c3a;
+  --color-brand-dark: #0a3528;
+  --color-muted: #5d6560;
+  --color-line: #e2dfd7;
+  --color-lavender: #e6efe9;
+  --color-lavender-deep: #d9e8de;
+  --color-amber-note: #d89b4a;
+  --color-accent: #c06c3b;
+  --color-accent-soft: #f9efe8;
+  --color-sage: #1f6b50;
+  --color-sage-soft: #e6f2ec;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-jakarta), var(--font-devanagari), "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-serif: var(--font-jakarta), var(--font-devanagari), "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: var(--font-jb-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f6f5f1;
+  color: #141917;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean minimal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cfcbb9;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b1ac99;
 }

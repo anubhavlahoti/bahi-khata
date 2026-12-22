@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?  @unique
+  avatarColor  String   @default("#39356c")
+  createdAt    DateTime @default(now())
+
+  memberships  SpaceMember[]
+  paidExpenses Expense[]      @relation("PaidBy")
+  createdExps  Expense[]      @relation("CreatedBy")
+  splits       ExpenseSplit[]
+  messages     ChatMessage[]
+  contributions Contribution[]
+  activities   ActivityLog[]
+  drafts       PendingDraft[]
+}
+
+model Space {
+  id                        String   @id @default(cuid())
+  name                      String
+  description               String?
+  type                      String   @default("FAMILY") // PERSONAL | FAMILY | FLATMATES | TRIP | TEAM
+  currency                  String   @default("INR")
+  monthlyBudgetMinor        Int      @default(4500000) // ₹45,000 in paise
+  icon                      String   @default("home")
+  color                     String   @default("#39356c")
+  inviteCode                String   @unique
+  requireApprovalAboveMinor Int?     // null = auto-approve all
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  members       SpaceMember[]
+  expenses      Expense[]
+  messages      ChatMessage[]
+  contributions Contribution[]
+  activities    ActivityLog[]
+  drafts        PendingDraft[]
+}
+
+model SpaceMember {
+  id       String   @id @default(cuid())
+  spaceId  String
+  userId   String
+  role     String   @default("MEMBER") // OWNER | ADMIN | MEMBER
+  joinedAt DateTime @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, userId])
+}
+
+model Expense {
+  id           String   @id @default(cuid())
+  spaceId      String
+  amountMinor  Int
+  currency     String   @default("INR")
+  title        String
+  merchant     String?
+  category     String   @default("Other")
+  note         String?
+  expenseDate  DateTime @default(now())
+  paidById     String
+  createdById  String
+  status       String   @default("APPROVED") // APPROVED | PENDING | REJECTED
+  source       String   @default("CHAT")     // CHAT | RECEIPT | CSV | MANUAL | WHATSAPP
+  receiptUrl   String?
+  receiptMeta  String?  // JSON string of extracted line items / metadata
+  approvedNote String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  space     Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  paidBy    User           @relation("PaidBy", fields: [paidById], references: [id])
+  createdBy User           @relation("CreatedBy", fields: [createdById], references: [id])
+  splits    ExpenseSplit[]
+
+  @@index([spaceId, expenseDate])
+  @@index([spaceId, status])
+}
+
+model ExpenseSplit {
+  id          String  @id @default(cuid())
+  expenseId   String
+  userId      String
+  amountMinor Int
+  settled     Boolean @default(false)
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  spaceId   String
+  userId    String?
+  role      String   // USER | ASSISTANT | SYSTEM
+  content   String
+  metadata  String?  // JSON: { kind, expenseId, draft, choices, channel, receipt, provider }
+  createdAt DateTime @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([spaceId, createdAt])
+}
+
+model Contribution {
+  id            String   @id @default(cuid())
+  spaceId       String
+  userId        String
+  amountMinor   Int
+  note          String?
+  contributedAt DateTime @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, contributedAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  spaceId   String
+  actorId   String?
+  type      String   // EXPENSE_ADDED | EXPENSE_UPDATED | EXPENSE_DELETED | APPROVED | REJECTED | CONTRIBUTION | SETTLEMENT | MEMBER_JOINED | SPACE_UPDATED
+  summary   String
+  expenseId String?
+  createdAt DateTime @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([spaceId, createdAt])
+}
+
+model PendingDraft {
+  id                String   @id @default(cuid())
+  spaceId           String
+  userId            String
+  dataJson          String   // Partial Expense draft JSON
+  missingFieldsJson String   // JSON array of missing field names
+  updatedAt         DateTime @updatedAt
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, userId])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
